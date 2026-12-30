@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install MinGW
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64
+
+      - name: Build
+        run: |
+          mkdir -p build
+          x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -Wno-unused-parameter -Wno-cast-function-type \
+            -shared -static -s -o build/dinput8.dll src/dinput8.c src/dinput8.def -lole32
+          cp prey_custom.cfg build/
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PreyPatch
+          path: build/
+          if-no-files-found: error
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build
+          zip ../PreyPatch.zip dinput8.dll prey_custom.cfg
+          cd ..
+          gh release create "$GITHUB_REF_NAME" PreyPatch.zip --verify-tag \
+            --title "PreyPatch $GITHUB_REF_NAME" --generate-notes

@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p build
           x86_64-w64-mingw32-gcc -O2 -Wall -Wextra -Wno-unused-parameter -Wno-cast-function-type \
-            -shared -static -s -o build/dinput8.dll src/dinput8.c src/dinput8.def -lole32
+            -shared -static -s -o build/dinput8.dll src/*.c src/core/*.c src/fixes/*.c src/dinput8.def -lole32
           cp prey_custom.cfg build/
 
       - uses: actions/upload-artifact@v6
